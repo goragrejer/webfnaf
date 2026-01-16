@@ -586,6 +586,42 @@
             100% { transform: translate(10px, -10px) rotate(2deg); }
         }
 
+        /* Power Outage Face (Glowing Eyes) */
+        #power-outage-face {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 199;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        .glowing-eyes {
+            width: 150px;
+            height: 60px;
+            position: relative;
+            animation: flicker 0.2s infinite alternate;
+        }
+        .eye {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #fff, 0 0 20px #2196f3; /* Blue tint */
+        }
+        .eye.left { left: 30px; }
+        .eye.right { right: 30px; }
+        
+        @keyframes flicker {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.8; }
+        }
+
         /* Helper for panning */
         .pan-area {
             position: absolute;
@@ -923,17 +959,35 @@
                 <circle cx="70" cy="40" r="2" fill="black"/>
                 <path d="M30,70 L70,70" stroke="white" stroke-width="3"/> <!-- Teeth -->
             </svg>
+            <!-- IMPROVED FREDDY SVG -->
             <svg id="scare-freddy" style="display:none; width:80%; height:80%" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="40" fill="#795548" />
-                <circle cx="30" cy="40" r="10" fill="white"/>
-                <circle cx="70" cy="40" r="10" fill="white"/>
-                <circle cx="30" cy="40" r="2" fill="black"/>
-                <circle cx="70" cy="40" r="2" fill="black"/>
-                <path d="M40,70 L60,70" stroke="black" stroke-width="3"/>
-                <rect x="35" y="10" width="30" height="25" fill="#111"/> <!-- Top Hat -->
-                <rect x="30" y="30" width="40" height="5" fill="#111"/> <!-- Hat Rim -->
-                <text x="50" y="95" font-size="10" fill="white" text-anchor="middle">TOREADOR MARCH</text>
+                <!-- Ears -->
+                <circle cx="25" cy="25" r="10" fill="#5d4037" />
+                <circle cx="75" cy="25" r="10" fill="#5d4037" />
+                <!-- Head -->
+                <path d="M 20 35 Q 50 10 80 35 L 80 70 Q 50 90 20 70 Z" fill="#5d4037" />
+                <!-- Snout -->
+                <ellipse cx="50" cy="65" rx="15" ry="12" fill="#8d6e63" />
+                <circle cx="50" cy="60" r="5" fill="black" />
+                <!-- Eyes -->
+                <circle cx="35" cy="45" r="8" fill="white" />
+                <circle cx="35" cy="45" r="3" fill="#29b6f6" />
+                <circle cx="65" cy="45" r="8" fill="white" />
+                <circle cx="65" cy="45" r="3" fill="#29b6f6" />
+                <!-- Hat -->
+                <rect x="35" y="5" width="30" height="25" fill="#111"/>
+                <rect x="25" y="30" width="50" height="5" fill="#111"/>
+                <!-- Mouth -->
+                 <path d="M40,75 Q50,85 60,75" stroke="black" stroke-width="2" fill="none"/>
             </svg>
+        </div>
+        
+        <div id="power-outage-face">
+            <div class="glowing-eyes">
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+            </div>
+            <!-- Playful tune placeholder text hidden, relying on visual cues -->
         </div>
 
     </div>
@@ -1340,17 +1394,29 @@
                 this.timers.ai = setInterval(() => {
                     if (!this.running) return;
                     
+                    let moved = false;
+
                     // Bonnie Logic
                     if (Math.random() * 20 < this.ai.bonnie.level) {
                         this.moveBonnie();
+                        moved = true;
                     }
                     // Chica Logic
                     if (Math.random() * 20 < this.ai.chica.level) {
                         this.moveChica();
+                        moved = true;
                     }
                     // Foxy Logic
                     if (this.ai.foxy.stage === 3 || Math.random() * 20 < this.ai.foxy.level) {
                         this.moveFoxy();
+                        if (this.ai.foxy.stage !== 3) moved = true; // Only trigger static if he isn't attacking
+                    }
+
+                    // Static interference if anyone moved
+                    if (moved && this.cameraActive) {
+                        const overlay = document.querySelector('.static-overlay');
+                        overlay.style.opacity = '0.8';
+                        setTimeout(() => overlay.style.opacity = '0.1', 200);
                     }
 
                     // Check for deaths if they are in office
@@ -1486,12 +1552,20 @@
                 document.getElementById('office').style.background = '#000'; // Dark
                 document.getElementById('hud').style.display = 'none';
                 document.getElementById('camera-screen').style.display = 'none';
+                document.getElementById('debug-toggle').style.display = 'none'; // Hide debug
                 document.querySelectorAll('.hall-light').forEach(el => el.classList.remove('on'));
                 // Open doors
                 document.querySelectorAll('.metal-door').forEach(el => el.classList.remove('closed'));
                 
+                // Show Glowing Eyes Face
+                const face = document.getElementById('power-outage-face');
+                
                 setTimeout(() => {
+                    face.style.display = 'flex'; // Show eyes
+                    
+                    // Jumpscare after random delay
                     setTimeout(() => {
+                        face.style.display = 'none';
                         this.jumpscare('freddy');
                     }, 4000);
                 }, 2000);
