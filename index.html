@@ -75,6 +75,7 @@
             width: 130%;
             height: 100%;
             background: #1a1a1a;
+            /* Subtle grunge texture overlay */
             background-image: 
                 linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),
                 repeating-linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111),
@@ -185,14 +186,14 @@
             top: 0;
             height: 100%;
             width: 15%;
-            background: transparent; /* FIXED: Was blocking the light */
+            background: transparent;
             z-index: 4;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             box-shadow: inset 0 0 50px #000;
-            pointer-events: none; /* Allow clicks to pass to sides */
+            pointer-events: none;
         }
         
         #door-left { left: 12%; border-right: 10px solid #333; }
@@ -226,7 +227,6 @@
             top: 50%;
             transform: translateY(-50%);
         }
-        /* FIXED: Moved buttons to the wall NEXT to the door */
         #door-left .control-panel { right: -80px; }
         #door-right .control-panel { left: -80px; }
 
@@ -261,7 +261,6 @@
             align-items: center;
             justify-content: center;
         }
-        /* Aligned hallways with new door positions */
         #hall-left { left: 12%; }
         #hall-right { right: 12%; }
 
@@ -288,7 +287,6 @@
             filter: drop-shadow(0 0 10px #000);
             z-index: 5;
         }
-        /* Simple CSS shapes for monsters */
         #bonnie-vis {
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M30,0 L40,40 L60,40 L70,0 L80,10 L70,50 L30,50 L20,10 Z' fill='%239c27b0'/%3E%3Ccircle cx='35' cy='60' r='5' fill='white'/%3E%3Ccircle cx='65' cy='60' r='5' fill='white'/%3E%3Ccircle cx='35' cy='60' r='2' fill='black'/%3E%3Ccircle cx='65' cy='60' r='2' fill='black'/%3E%3C/svg%3E");
         }
@@ -303,7 +301,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            pointer-events: none; /* Let clicks pass through */
+            pointer-events: none;
             z-index: 50;
             padding: 20px;
         }
@@ -343,7 +341,7 @@
         #camera-trigger {
             position: absolute;
             bottom: 20px;
-            right: 50px; /* Offset for pan area */
+            right: 50px;
             width: 300px;
             height: 40px;
             background: rgba(255,255,255,0.2);
@@ -370,7 +368,7 @@
             height: 100%;
             background: #000;
             z-index: 55;
-            display: none; /* Hidden by default */
+            display: none;
             pointer-events: auto;
         }
 
@@ -380,6 +378,48 @@
             background: #111;
             position: relative;
             overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Camera Room Backgrounds - New Improvements */
+        .cam-bg-stage {
+            background: linear-gradient(to bottom, #222 0%, #111 80%), 
+                        repeating-linear-gradient(90deg, transparent 0, transparent 50px, rgba(255,255,255,0.05) 50px, rgba(255,255,255,0.05) 52px);
+            box-shadow: inset 0 0 100px #000;
+        }
+        /* Spotlight effect for stage */
+        .cam-bg-stage::before {
+            content: ''; position: absolute; top: 0; left: 20%; width: 60%; height: 100%;
+            background: radial-gradient(ellipse at top, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+        
+        .cam-bg-cove {
+            background: repeating-linear-gradient(90deg, #311b92 0, #311b92 40px, #1a237e 40px, #1a237e 80px);
+        }
+        /* Curtain curve overlay */
+        .cam-bg-cove::after {
+            content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
+            background: radial-gradient(circle at 50% 100%, transparent 30%, #000 90%);
+        }
+
+        .cam-bg-dining {
+            background: 
+                linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.5) 100%),
+                conic-gradient(from 0deg, #333 0deg 90deg, #111 90deg 180deg, #333 180deg 270deg, #111 270deg 360deg);
+            background-size: 100% 100%, 100px 100px;
+            perspective: 500px;
+        }
+
+        .cam-bg-hall {
+            background: linear-gradient(90deg, #111 0%, #333 10%, #222 90%, #111 100%);
+            box-shadow: inset 0 0 150px #000;
+        }
+
+        .cam-bg-restroom {
+            background: #222;
+            border-right: 200px solid #111; /* Wall partition */
         }
 
         /* Static Effect */
@@ -393,6 +433,7 @@
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
             pointer-events: none;
             animation: staticShift 0.2s infinite steps(4);
+            z-index: 10;
         }
         @keyframes staticShift {
             0% { transform: translate(0,0) scale(1); }
@@ -401,34 +442,44 @@
             75% { transform: translate(-5px, -5px) scale(1.03); }
         }
 
-        /* Map */
+        /* Map - REDESIGNED */
         #map-container {
             position: absolute;
             bottom: 20px;
             right: 20px;
-            width: 300px;
-            height: 200px;
-            background: rgba(0,0,0,0.8);
+            width: 320px;
+            height: 240px;
+            background: rgba(0,0,0,0.85);
             border: 2px solid #555;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            gap: 5px;
-            padding: 5px;
+            padding: 0;
+            /* Using absolute positioning inside container to mimic real layout */
         }
         
         .cam-btn {
+            position: absolute;
             background: #222;
-            border: 1px solid #444;
-            color: #fff;
-            font-size: 0.8rem;
+            border: 1px solid #555;
+            color: #888;
+            font-size: 0.7rem;
             cursor: pointer;
             display: flex;
             justify-content: center;
             align-items: center;
+            width: 40px;
+            height: 25px;
+            z-index: 2;
         }
-        .cam-btn:hover { background: #333; }
-        .cam-btn.active { background: #4caf50; color: #000; border-color: #4caf50; }
+        .cam-btn:hover { background: #333; color: #fff; }
+        .cam-btn.active { background: #4caf50; color: #000; border-color: #4caf50; animation: blink-green 1s infinite; }
+        
+        @keyframes blink-green { 50% { background: #2e7d32; } }
+
+        /* Map Connections (visual lines) */
+        .map-line {
+            position: absolute;
+            background: #333;
+            z-index: 1;
+        }
 
         .cam-label {
             position: absolute;
@@ -437,6 +488,7 @@
             font-size: 1.5rem;
             color: #fff;
             text-shadow: 2px 2px #000;
+            z-index: 20;
         }
 
         .rec-dot {
@@ -459,12 +511,26 @@
             align-items: center;
             font-size: 5rem;
             color: #333;
-            flex-direction: column;
+            flex-direction: row; /* Monsters side by side */
+            gap: 20px;
         }
         .animatronic-icon {
             font-size: 8rem;
-            margin: 10px;
-            filter: drop-shadow(0 0 5px #fff);
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.8));
+            position: relative;
+        }
+        /* Eyes glow */
+        .animatronic-icon::after {
+            content: '..';
+            position: absolute;
+            top: 25%;
+            left: 35%;
+            font-size: 2rem;
+            letter-spacing: 15px;
+            color: white;
+            font-family: monospace;
+            opacity: 0.8;
+            animation: blink 3s infinite;
         }
 
         /* Jumpscare */
@@ -675,7 +741,7 @@
             <button class="dbg-btn" onclick="game.debugAction('time_skip')">Skip Hour</button>
         </div>
 
-        <!-- Pan Hints - Updated text to include keys -->
+        <!-- Pan Hints -->
         <div class="pan-hint left">&lt;</div>
         <div class="pan-hint right">&gt;</div>
 
@@ -766,19 +832,35 @@
             <div class="static-overlay"></div>
             <div class="cam-label"><span class="rec-dot"></span><span id="cam-name">CAM 1A - Stage</span></div>
             
-            <div id="cam-render-area">
-                <!-- Content injected by JS -->
+            <div id="camera-view">
+                <div id="cam-render-area">
+                    <!-- Content injected by JS -->
+                </div>
             </div>
 
+            <!-- REDESIGNED MAP -->
             <div id="map-container">
-                <button class="cam-btn active" onclick="game.switchCam('1A')" style="grid-column: 1; grid-row: 1;">1A</button>
-                <button class="cam-btn" onclick="game.switchCam('1B')" style="grid-column: 2; grid-row: 1;">1B</button>
-                <button class="cam-btn" onclick="game.switchCam('1C')" style="grid-column: 1; grid-row: 2;">1C</button>
-                <button class="cam-btn" onclick="game.switchCam('2A')" style="grid-column: 1; grid-row: 3;">2A</button>
-                <button class="cam-btn" onclick="game.switchCam('2B')" style="grid-column: 2; grid-row: 3;">2B</button>
-                <button class="cam-btn" onclick="game.switchCam('3')" style="grid-column: 3; grid-row: 2;">3</button>
-                <button class="cam-btn" onclick="game.switchCam('4A')" style="grid-column: 3; grid-row: 1;">4A</button>
-                <button class="cam-btn" onclick="game.switchCam('4B')" style="grid-column: 3; grid-row: 3;">4B</button>
+                <!-- Visual connection lines -->
+                <div class="map-line" style="top: 55px; left: 140px; width: 40px; height: 2px;"></div> <!-- 1A to 1B -->
+                <div class="map-line" style="top: 80px; left: 85px; width: 25px; height: 2px;"></div> <!-- 1C to 1B -->
+                <div class="map-line" style="top: 110px; left: 80px; width: 2px; height: 30px;"></div> <!-- 2A Up -->
+                <div class="map-line" style="top: 155px; left: 80px; width: 2px; height: 20px;"></div> <!-- 2A to 2B -->
+                <div class="map-line" style="top: 110px; right: 80px; width: 2px; height: 30px;"></div> <!-- 4A Up -->
+                <div class="map-line" style="top: 155px; right: 80px; width: 2px; height: 20px;"></div> <!-- 4A to 4B -->
+
+                <!-- Buttons -->
+                <button class="cam-btn active" onclick="game.switchCam('1A')" style="top: 20px; left: 130px;">1A</button> <!-- Stage -->
+                <button class="cam-btn" onclick="game.switchCam('1B')" style="top: 60px; left: 110px; width: 80px; height: 50px;">1B</button> <!-- Dining -->
+                <button class="cam-btn" onclick="game.switchCam('1C')" style="top: 70px; left: 40px;">1C</button> <!-- Pirate Cove -->
+                <button class="cam-btn" onclick="game.switchCam('3')" style="top: 110px; left: 230px;">3</button> <!-- Restrooms -->
+                
+                <button class="cam-btn" onclick="game.switchCam('2A')" style="top: 130px; left: 60px;">2A</button> <!-- W. Hall -->
+                <button class="cam-btn" onclick="game.switchCam('2B')" style="top: 180px; left: 60px;">2B</button> <!-- W. Hall Crnr -->
+                
+                <button class="cam-btn" onclick="game.switchCam('4A')" style="top: 130px; right: 60px;">4A</button> <!-- E. Hall -->
+                <button class="cam-btn" onclick="game.switchCam('4B')" style="top: 180px; right: 60px;">4B</button> <!-- E. Hall Crnr -->
+                
+                <div style="position:absolute; bottom:5px; width:100%; text-align:center; color:#555; font-size:0.6rem;">YOU</div>
             </div>
             
             <button id="camera-trigger" onclick="game.toggleCamera()" style="bottom: 20px; right: 50px;">
@@ -814,7 +896,6 @@
                 <circle cx="70" cy="40" r="2" fill="black"/>
                 <path d="M30,70 L70,70" stroke="white" stroke-width="3"/> <!-- Teeth -->
             </svg>
-            <!-- Added Freddy SVG -->
             <svg id="scare-freddy" style="display:none; width:80%; height:80%" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="40" fill="#795548" />
                 <circle cx="30" cy="40" r="10" fill="white"/>
@@ -1156,6 +1237,12 @@
 
             switchCam(id) {
                 if(!this.cameraActive) return;
+                
+                // Static Burst Effect
+                const overlay = document.querySelector('.static-overlay');
+                overlay.style.opacity = '0.5';
+                setTimeout(() => overlay.style.opacity = '0.15', 150);
+
                 this.currentCam = id;
                 document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
                 event.target.classList.add('active');
@@ -1313,12 +1400,16 @@
                 const area = document.getElementById('cam-render-area');
                 area.innerHTML = '';
                 const loc = this.currentCam;
-
-                // Background hints
-                let bgText = "";
-                if(loc === '1A') bgText = "STAGE";
-                if(loc === '1C') bgText = "PIRATE COVE";
                 
+                // Set Background Class
+                const camView = document.getElementById('camera-view');
+                camView.className = ''; // reset
+                if (loc === '1A') camView.classList.add('cam-bg-stage');
+                else if (loc === '1C') camView.classList.add('cam-bg-cove');
+                else if (loc === '1B') camView.classList.add('cam-bg-dining');
+                else if (loc === '3') camView.classList.add('cam-bg-restroom');
+                else camView.classList.add('cam-bg-hall');
+
                 // Draw Monsters if present
                 if (this.ai.freddy.location === loc) {
                     area.innerHTML += `<div class="animatronic-icon" style="color:#795548">🐻</div>`; // Freddy
@@ -1331,15 +1422,15 @@
                 }
                 if (this.ai.foxy.location === loc && loc === '1C') {
                     // Foxy visuals based on stage
-                    if(this.ai.foxy.stage === 0) area.innerHTML += `<div style="font-size:3rem; color:#a1887f">Curtains Closed</div>`;
-                    if(this.ai.foxy.stage === 1) area.innerHTML += `<div class="animatronic-icon" style="color:#c62828">🦊</div>`; // Peeking
-                    if(this.ai.foxy.stage === 2) area.innerHTML += `<div class="animatronic-icon" style="color:#c62828">🦊</div>`; // Out
-                    if(this.ai.foxy.stage === 3) area.innerHTML += `<div style="font-size:3rem; color:#a1887f">IT'S ME</div>`; // Gone
+                    if(this.ai.foxy.stage === 0) area.innerHTML += `<div style="font-size:3rem; color:#a1887f; position:absolute; bottom:20px;">Curtains Closed</div>`;
+                    if(this.ai.foxy.stage === 1) area.innerHTML += `<div class="animatronic-icon" style="color:#c62828; margin-left:-50px;">🦊</div>`; // Peeking
+                    if(this.ai.foxy.stage === 2) area.innerHTML += `<div class="animatronic-icon" style="color:#c62828; transform: scale(1.2);">🦊</div>`; // Out
+                    if(this.ai.foxy.stage === 3) area.innerHTML += `<div style="font-size:3rem; color:#a1887f; position:absolute; bottom:50%; width:100%; text-align:center;">IT'S ME</div>`; // Gone
                 }
 
                 // If empty
                 if (area.innerHTML === '') {
-                    area.innerHTML = `<div style="opacity:0.2; font-size: 2rem;">(Empty)</div>`;
+                    // area.innerHTML = `<div style="opacity:0.2; font-size: 2rem;">(Empty)</div>`;
                 }
             },
 
